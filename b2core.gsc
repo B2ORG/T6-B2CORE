@@ -1,6 +1,7 @@
 #include common_scripts\utility;
-#include maps\mp\gametypes_zm\_globallogic_utils;
 #include maps\mp\gametypes_zm\_hud_util;
+#include maps\mp\zombies\_zm_perks;
+#include maps\mp\zombies\_zm_stats;
 #include maps\mp\zombies\_zm_utility;
 #include maps\mp\_utility;
 
@@ -164,7 +165,7 @@ b2_free(key)
 update_bit_weaponlocker_stat(stat, map, bit, unset = false)
 {
     tracer(stat, map, bit);
-    value = self maps\mp\zombies\_zm_stats::get_map_weaponlocker_stat(stat, map);
+    value = self get_map_weaponlocker_stat(stat, map);
     self set_map_weaponlocker_stat(stat, unset ? value & ~bit : value | bit, map);
 }
 
@@ -691,7 +692,7 @@ sstr(value)
                 return S_SSTR_PLAYER + sstr(value.name) + "(" + sstr(value.entity_num) + S_SSTR_CLOSE_DETAIL;
             if (EQ(value.classname, "script_vehicle") || isvehicle(value))
                 return S_SSTR_VEHICLE + sstr(value.model) + ">";
-            if (value maps\mp\animscripts\zm_utility::is_zombie())
+            if (IS_ZOMBIE(value))
                 return S_SSTR_ZOMBIE + sstr(value.model) + ">";
             if (EQ(value, level))
                 return S_SSTR_LEVEL + sstr(level.script) + ">";
@@ -1401,7 +1402,7 @@ get_reticle_stat()
 {
     tracer();
 #if defined(STAT_RETICLE) && defined(STAT_RETICLE_MAP)
-    stat = self maps\mp\zombies\_zm_stats::get_map_weaponlocker_stat(STAT_RETICLE, STAT_RETICLE_MAP);
+    stat = self get_map_weaponlocker_stat(STAT_RETICLE, STAT_RETICLE_MAP);
     stat = int(stat);
 
     if (stat >= 1 && stat <= 16)
@@ -1410,39 +1411,6 @@ get_reticle_stat()
     }
 #endif
     return undefined;
-}
-
-version_compare(compare, with, allow_equal)
-{
-    tracer(compare, with, allow_equal);
-    /* Both must be arrays and have at least one element (major version) */
-    if (!isarray(compare) || !isarray(with) || !isdefined(compare[0]) || !isdefined(with[0]))
-    {
-        // ERROR("Malformed data while trying to self update: " + sstr(compare) + " " + sstr(with));
-        return undefined;
-    }
-
-    /* Fill up minor and inner versions */
-    if (!isdefined(compare[1]))
-        compare[1] = 0;
-    if (!isdefined(compare[2]))
-        compare[2] = 0;
-    if (!isdefined(with[1]))
-        with[1] = 0;
-    if (!isdefined(with[2]))
-        with[2] = 0;
-
-    major_greater = int(compare[0]) > int(with[0]);
-    minor_greater = int(compare[0]) >= int(with[0]) && int(compare[1]) > int(with[1]);
-    inner_greater = int(compare[0]) >= int(with[0]) && int(compare[1]) >= int(with[1]) && int(compare[2]) > int(with[2]);
-    if (is_true(allow_equal))
-    {
-        major_greater = int(compare[0]) >= int(with[0]);
-        minor_greater = int(compare[0]) >= int(with[0]) && int(compare[1]) >= int(with[1]);
-        inner_greater = int(compare[0]) >= int(with[0]) && int(compare[1]) >= int(with[1]) && int(compare[2]) >= int(with[2]);
-    }
-
-    return major_greater || minor_greater || inner_greater;
 }
 
 get_player_by_ent_number(number)
@@ -1551,7 +1519,7 @@ fill_up_bank()
     {
         /* Cast it to int, float will bug out in stats */
         self.account_value = int(level.bank_account_max);
-        self maps\mp\zombies\_zm_stats::set_map_stat("depositBox", self.account_value, level.banking_map);
+        self set_map_stat("depositBox", self.account_value, level.banking_map);
     }
 }
 
@@ -1605,7 +1573,7 @@ b2_team_index()
         host = gethostplayer();
         if (isdefined(host) && isplayer(host))
         {
-            stat = host maps\mp\zombies\_zm_stats::get_map_weaponlocker_stat("alt_stock", "zm_highrise");
+            stat = host get_map_weaponlocker_stat("alt_stock", "zm_highrise");
             if (stat & CHAR_CDC)
             {
                 level.should_use_cia = 0;
@@ -1629,7 +1597,7 @@ b2_team_index()
 get_player_set_character_index()
 {
     tracer();
-    stat = self maps\mp\zombies\_zm_stats::get_map_weaponlocker_stat(STAT_CHAR_2, STAT_CHAR_MAP_2);
+    stat = self get_map_weaponlocker_stat(STAT_CHAR_2, STAT_CHAR_MAP_2);
     if (is_victis_map())
     {
         if (stat & CHAR_RUSSMAN)
@@ -1670,7 +1638,7 @@ get_player_set_character_index()
     }
     else if (is_origins())
     {
-        stat = self maps\mp\zombies\_zm_stats::get_map_weaponlocker_stat(STAT_CHAR_1, STAT_CHAR_MAP_1);
+        stat = self get_map_weaponlocker_stat(STAT_CHAR_1, STAT_CHAR_MAP_1);
         if (stat & CHAR_DEMPSEY)
         {
             return 0;
@@ -1695,7 +1663,7 @@ get_player_set_character_index()
 get_player_set_team_index()
 {
     tracer();
-    stat = self maps\mp\zombies\_zm_stats::get_map_weaponlocker_stat(STAT_CHAR_2, STAT_CHAR_MAP_2);
+    stat = self get_map_weaponlocker_stat(STAT_CHAR_2, STAT_CHAR_MAP_2);
     if (IS_SURVIVAL_MAP && stat & CHAR_CDC)
     {
         return 0;
@@ -1813,24 +1781,24 @@ fixed_upgrade_jugg_active()
     if (is_round(level.pers_jugg_round_lose_target))
     {
         self.pers_upgrades_awarded["jugg"] = 0;
-        self maps\mp\zombies\_zm_stats::zero_client_stat("pers_jugg", 0);
-        self maps\mp\zombies\_zm_stats::zero_client_stat("pers_jugg_downgrade_count", 0);
-        self maps\mp\zombies\_zm_perks::perk_set_max_health_if_jugg("jugg_upgrade", 0, 1);
+        self zero_client_stat("pers_jugg", 0);
+        self zero_client_stat("pers_jugg_downgrade_count", 0);
+        self perk_set_max_health_if_jugg("jugg_upgrade", 0, 1);
         return;
     }
 
     wait 1;
-    self maps\mp\zombies\_zm_perks::perk_set_max_health_if_jugg("jugg_upgrade", 1, 0);
+    self perk_set_max_health_if_jugg("jugg_upgrade", 1, 0);
 
     while (true)
     {
         level waittill("start_of_round");
 
-        if (maps\mp\zombies\_zm_pers_upgrades::is_pers_system_active())
+        if ([[getfunction("maps/mp/zombies/_zm_pers_upgrades", "is_pers_system_active")]]())
         {
             if (is_round(level.pers_jugg_round_lose_target))
             {
-                self maps\mp\zombies\_zm_stats::increment_client_stat("pers_jugg_downgrade_count", 0);
+                self increment_client_stat("pers_jugg_downgrade_count", 0);
                 wait 0.5;
 
                 if (self.pers["pers_jugg_downgrade_count"] >= level.pers_jugg_round_reached_max)
@@ -1841,9 +1809,9 @@ fixed_upgrade_jugg_active()
         }
     }
 
-    self maps\mp\zombies\_zm_perks::perk_set_max_health_if_jugg("jugg_upgrade", 1, 1);
-    self maps\mp\zombies\_zm_stats::zero_client_stat("pers_jugg", 0);
-    self maps\mp\zombies\_zm_stats::zero_client_stat("pers_jugg_downgrade_count", 0);
+    self perk_set_max_health_if_jugg("jugg_upgrade", 1, 1);
+    self zero_client_stat("pers_jugg", 0);
+    self zero_client_stat("pers_jugg_downgrade_count", 0);
 }
 
 b2_check_pers_upgrade(pers_upgrade)
@@ -1894,9 +1862,9 @@ private setup_permaperks_award(is_hotjoin)
                 stat = pers.stat_names[j];
                 target = pers.stat_desired_values[j];
 
-                if (self maps\mp\zombies\_zm_stats::get_global_stat(stat) < target)
+                if (self get_global_stat(stat) < target)
                 {
-                    self maps\mp\zombies\_zm_stats::set_client_stat(stat, target, 0);
+                    self set_client_stat(stat, target, 0);
                 }
             }
         }
@@ -1914,7 +1882,7 @@ private setup_permaperks_award(is_hotjoin)
             for (jj = 0; jj < pers.stat_names.size; jj++)
             {
                 stat = pers.stat_names[jj];
-                self maps\mp\zombies\_zm_stats::set_client_stat(stat, 0, 0);
+                self set_client_stat(stat, 0, 0);
             }
         }
     }

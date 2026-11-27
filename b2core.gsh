@@ -69,6 +69,7 @@
 #define IS_ONLINE_GAME is_true(level.onlinegame)
 #define IS_SURVIVAL_MAP (level.scr_zm_ui_gametype_group == "zsurvival")
 #define IS_SPECIAL_ROUND ((flag_exists("dog_round") && flag("dog_round")) || (flag_exists("leaper_round") && flag("leaper_round")))
+#define IS_ZOMBIE(__ent) is_true(__ent.is_zombie)
 
 #define STR_HASH_40_0 -918863500 // "40 0"
 #define STR_HASH_50_20 -1406395785 // "50 20"
