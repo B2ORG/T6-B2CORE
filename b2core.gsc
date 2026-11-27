@@ -207,15 +207,13 @@ generate_watermark(text, color = (1, 1, 1), alpha_override = 0.33)
 generate_temp_watermark(kill_on, text, color = (1, 1, 1), alpha_override = 0.33)
 {
     tracer(kill_on, text, color, alpha_override);
-    if (!isdefined(level.b2_twatermark_slot_allocation))
-    {
-        level.b2_twatermark_slot_allocation = 0;
-    }
     open_slot = undefined;
+    allocated = b2_get(B2KEY_TWATERMARK, 0);
+    bits = 0;
     for (i = 0; i < 11; i++)
     {
         bits = i > 0 ? 1 << i : 1;
-        if (level.b2_twatermark_slot_allocation & bits)
+        if (allocated & bits)
         {
             continue;
         }
@@ -228,7 +226,7 @@ generate_temp_watermark(kill_on, text, color = (1, 1, 1), alpha_override = 0.33)
         return;
     }
 
-    level.b2_twatermark_slot_allocation |= open_slot > 0 ? 1 << open_slot : 1;
+    b2_set(B2KEY_TWATERMARK, allocated | bits);
 
     twatermark = createserverfontstring("objective" , 1.2);
     twatermark setpoint("CENTER", "TOP", SLOT_ARRAY[open_slot], -17);
@@ -237,17 +235,37 @@ generate_temp_watermark(kill_on, text, color = (1, 1, 1), alpha_override = 0.33)
     twatermark.alpha = alpha_override;
     twatermark.hidewheninmenu = 0;
 
+    twatermark thread twatermark_destroy_hud(kill_on, bits);
+}
+
+private twatermark_destroy_hud(kill_on, hud_bits_allocated)
+{
+    tracer(kill_on);
     while (level.round_number < kill_on)
     {
         level waittill("end_of_round");
     }
 
-    twatermark.alpha = 0;
-    twatermark fadeovertime(2);
+    if (isdefined(self))
+    {
+        self fadeovertime(2);
+        self.alpha = 0;
+    }
     wait 2;
-    twatermark destroy_hud();
+    if (isdefined(self))
+    {
+        self destroy_hud();
+    }
 
-    level.b2_twatermark_slot_allocation &= ~(1 <<open_slot);
+    currently_allocated = b2_get(B2KEY_TWATERMARK, 0);
+    if (currently_allocated & ~hud_bits_allocated)
+    {
+        b2_set(B2KEY_TWATERMARK, currently_allocated & ~hud_bits_allocated);
+    }
+    else
+    {
+        b2_free(B2KEY_TWATERMARK);
+    }
 }
 
 /*
