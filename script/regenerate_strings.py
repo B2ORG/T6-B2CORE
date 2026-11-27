@@ -73,6 +73,7 @@ STRINGS = {
     "S_CON_GAMEMSGWINDOW_FADEOUT": "con_gameMsgWindow0FadeOutTime",
     "S_APPEND": "append",
     "S_WRITE": "write",
+    "S_B2_FLAG_PARAM": "%s flag param must be an integer",
 }
 
 HEADER_FILE = "core/b2core.gsh"

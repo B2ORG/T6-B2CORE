@@ -35,7 +35,12 @@ b2_flag(flag)
     {
         level.b2_flag = 0;
     }
-    return (level.b2_flag & int(flag));
+    if (typeof(flag) != "int")
+    {
+        ERROR(str_format(S_B2_FLAG_PARAM, getcallstack()[0]));
+        return false;
+    }
+    return (level.b2_flag & flag) == flag ? flag : false;
 }
 
 b2_flag_set(flag)
@@ -44,6 +49,11 @@ b2_flag_set(flag)
     if (!isdefined(level.b2_flag))
     {
         level.b2_flag = 0;
+    }
+    if (typeof(flag) != "int")
+    {
+        ERROR(str_format(S_B2_FLAG_PARAM, getcallstack()[0]));
+        return;
     }
     level.b2_flag |= int(flag);
 }
@@ -55,6 +65,11 @@ b2_flag_clear(flag)
     {
         level.b2_flag = 0;
     }
+    if (typeof(flag) != "int")
+    {
+        ERROR(str_format(S_B2_FLAG_PARAM, getcallstack()[0]));
+        return;
+    }
     level.b2_flag = level.b2_flag & ~int(flag);
 }
 
@@ -65,9 +80,15 @@ b2_flag_wait(flag)
     {
         level.b2_flag = 0;
     }
+    if (typeof(flag) != "int")
+    {
+        ERROR(str_format(S_B2_FLAG_PARAM, getcallstack()[0]));
+        return;
+    }
     while (!b2_flag(flag))
     {
         wait 0.05;
+        waittillframeend;
     }
 }
 
@@ -78,9 +99,15 @@ b2_flag_waitopen(flag)
     {
         level.b2_flag = 0;
     }
+    if (typeof(flag) != "int")
+    {
+        ERROR(str_format(S_B2_FLAG_PARAM, getcallstack()[0]));
+        return;
+    }
     while (b2_flag(flag))
     {
         wait 0.05;
+        waittillframeend;
     }
 }
 
@@ -91,6 +118,11 @@ b2_flag_wait_timeout(flag, timeout_ms)
     {
         level.b2_flag = 0;
     }
+    if (typeof(flag) != "int")
+    {
+        ERROR(str_format(S_B2_FLAG_PARAM, getcallstack()[0]));
+        return;
+    }
     start = gettime();
     while (!b2_flag(flag))
     {
@@ -99,6 +131,7 @@ b2_flag_wait_timeout(flag, timeout_ms)
             break;
         }
         wait 0.05;
+        waittillframeend;
     }
 }
 
@@ -109,6 +142,11 @@ b2_flag_waitopen_timeout(flag, timeout_ms)
     {
         level.b2_flag = 0;
     }
+    if (typeof(flag) != "int")
+    {
+        ERROR(str_format(S_B2_FLAG_PARAM, getcallstack()[0]));
+        return;
+    }
     start = gettime();
     while (b2_flag(flag))
     {
@@ -117,6 +155,7 @@ b2_flag_waitopen_timeout(flag, timeout_ms)
             break;
         }
         wait 0.05;
+        waittillframeend;
     }
 }
 
