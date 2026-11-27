@@ -111,6 +111,7 @@ STRINGS = {
     "S_MAPS_MP": "maps/mp/",
     "S_PATH_ZM_PERS_UPGRADES": "maps/mp/zombies/_zm_pers_upgrades",
     "S_PATH_ZM_PERS_UPGRADES_SYSTEM": "maps/mp/zombies/_zm_pers_upgrades_system",
+    "S_MUST_BE_CALLED_ON_A_PLAYER": "%s must be called on a player",
 }
 
 HEADER_FILE = "core/b2core.gsh"

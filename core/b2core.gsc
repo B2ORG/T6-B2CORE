@@ -204,6 +204,11 @@ b2_free(key)
 update_bit_weaponlocker_stat(stat, map, bit, unset = false)
 {
     tracer(stat, map, bit);
+    if (!self is_player())
+    {
+        ERROR(str_format(S_MUST_BE_CALLED_ON_A_PLAYER, getcallstack()[0]));
+        return;
+    }
     value = self get_map_weaponlocker_stat(stat, map);
     self set_map_weaponlocker_stat(stat, unset ? value & ~bit : value | bit, map);
 }
@@ -330,6 +335,11 @@ print_scheduler(content, player = undefined, delay = 0)
 player_print_scheduler(content, delay)
 {
     tracer(content, delay);
+    if (!self is_player())
+    {
+        ERROR(str_format(S_MUST_BE_CALLED_ON_A_PLAYER, getcallstack()[0]));
+        return;
+    }
     self endon("disconnect");
 
     max_lines = max(1, self ishost() ? getdvarint(S_CON_GAMEMSGWINDOW) : GAME_MSG_WINDOW_LINE_COUNT);
@@ -1513,6 +1523,11 @@ print_checksums()
 evaluate_network_frame()
 {
     tracer();
+    if (!self is_player())
+    {
+        ERROR(str_format(S_MUST_BE_CALLED_ON_A_PLAYER, getcallstack()[0]));
+        return;
+    }
     self endon("disconnect");
 
     flag_wait("initial_blackscreen_passed");
@@ -1568,6 +1583,11 @@ encode_game_settings()
 fill_up_bank()
 {
     tracer();
+    if (!self is_player())
+    {
+        ERROR(str_format(S_MUST_BE_CALLED_ON_A_PLAYER, getcallstack()[0]));
+        return;
+    }
     self endon("disconnect");
 
     flag_wait("initial_blackscreen_passed");
@@ -1654,6 +1674,11 @@ b2_team_index()
 get_player_set_character_index()
 {
     tracer();
+    if (!self is_player())
+    {
+        ERROR(str_format(S_MUST_BE_CALLED_ON_A_PLAYER, getcallstack()[0]));
+        return;
+    }
     stat = self get_map_weaponlocker_stat(STAT_CHAR_2, STAT_CHAR_MAP_2);
     if (is_victis_map())
     {
@@ -1720,6 +1745,11 @@ get_player_set_character_index()
 get_player_set_team_index()
 {
     tracer();
+    if (!self is_player())
+    {
+        ERROR(str_format(S_MUST_BE_CALLED_ON_A_PLAYER, getcallstack()[0]));
+        return;
+    }
     stat = self get_map_weaponlocker_stat(STAT_CHAR_2, STAT_CHAR_MAP_2);
     if (IS_SURVIVAL_MAP && stat & CHAR_CDC)
     {
