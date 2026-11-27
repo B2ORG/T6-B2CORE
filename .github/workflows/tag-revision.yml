@@ -1,0 +1,45 @@
+name: Tag revision
+
+# Tags the newest commit of every push to main as r<N>, where N is its commit count
+# (git rev-list --count). Pushing 2 commits on top of r3 creates r5 only.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tag-revision
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create revision tag
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          tag="r$(git rev-list --count "$SHA")"
+          if existing=$(git rev-parse -q --verify "refs/tags/$tag^{commit}"); then
+            if [[ "$existing" == "$SHA" ]]; then
+              echo "$tag already points at $SHA, skipping"
+              exit 0
+            fi
+            echo "::error::$tag already exists on $existing, not $SHA (history rewritten?)"
+            exit 1
+          fi
+
+          git tag -a "$tag" "$SHA" -m "$tag"
+          git push origin "refs/tags/$tag"
+          echo "Tagged $SHA as $tag"
