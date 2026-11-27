@@ -59,7 +59,11 @@
 #define CHAR_CDC (1 << 9)
 
 #define BOOL(__var) (__var ? true : false)
-#define DEBUG(__txt) /# printf("DEBUG [" + gettime() + "]: ^5" + __txt + "^7"); #/
+#ifdef ENABLE_DEBUG
+#define DEBUG(__txt) printf("DEBUG [" + gettime() + "]: ^5" + __txt + "^7");
+#else
+#define DEBUG(__txt)
+#endif
 #define ERROR(__txt) printf("ERROR [" + gettime() + "]: ^1" + __txt + "^7");
 #define EQ(__var1, __var2) (typeof(__var1) == typeof(__var2) && __var1 == __var2)
 #define GET_ZOMBIES_LEFT (get_current_zombie_count() + level.zombie_total)
