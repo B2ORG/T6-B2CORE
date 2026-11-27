@@ -238,7 +238,7 @@ generate_watermark(text, color = (1, 1, 1), alpha_override = 0.33)
     watermark = createserverfontstring("objective" , 1.2);
     watermark setpoint("CENTER", "TOP", SLOT_ARRAY[open_slot], -5);
     watermark.color = color;
-    watermark settext(text);
+    watermark settextunlimited(text);
     watermark.alpha = alpha_override;
     watermark.hidewheninmenu = 0;
 }
