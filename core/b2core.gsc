@@ -734,17 +734,17 @@ call_func_with_variadic_args(callback, arg_array)
 
 sstr(value)
 {
-    switch (crc32(typeof(value)))
+    switch (SWITCH_HASH(typeof(value)))
     {
-        case STR_HASH_STRING:
-        case STR_HASH_LOCALIZED_STRING:
-        case STR_HASH_HASH:
-        case STR_HASH_VECTOR:
-        case STR_HASH_FLOAT:
-        case STR_HASH_INT:
+        case SW_HASH_STRING:
+        case SW_HASH_LOCALIZED_STRING:
+        case SW_HASH_HASH:
+        case SW_HASH_VECTOR:
+        case SW_HASH_FLOAT:
+        case SW_HASH_INT:
             return "" + value;
-        case STR_HASH_ENTITY:
-        case STR_HASH_REMOVED_ENTITY:
+        case SW_HASH_ENTITY:
+        case SW_HASH_REMOVED_ENTITY:
             if (value is_player())
                 return S_SSTR_PLAYER + sstr(value.name) + "(" + sstr(value.entity_num) + S_SSTR_CLOSE_DETAIL;
             if (EQ(value.classname, "script_vehicle") || isvehicle(value))
@@ -754,12 +754,12 @@ sstr(value)
             if (EQ(value, level))
                 return S_SSTR_LEVEL + sstr(level.script) + ">";
             return S_SSTR_ENTITY + entity_field(value) + ">";
-        // case STR_HASH_STRUCT:
+        // case SW_HASH_STRUCT:
         //     if (EQ(value, level))
         //         return "<level:" + sstr(level.script) + ">";
-        // case STR_HASH_ARRAY:
+        // case SW_HASH_ARRAY:
         //     return json_encode(value);
-        case STR_HASH_FUNCTION:
+        case SW_HASH_FUNCTION:
             return S_SSTR_FUNCTION + sstr(getfunctionname(value)) + ">";
         default:
             return S_ARROW_OPEN + typeof(value) + S_ARROW_CLOSED;
@@ -1273,7 +1273,7 @@ get_map_name()
 
     switch (crc32(level.script))
     {
-        case STR_HASH_ZM_TRANSIT:
+        case SW_HASH_ZM_TRANSIT:
             if (is_tranzit())
             {
                 return S_TRANZIT;
@@ -1302,15 +1302,15 @@ get_map_name()
                 return S_BUS_DEPOT;
             }
             break;
-        case STR_HASH_ZM_NUKED:
+        case SW_HASH_ZM_NUKED:
             return S_NUKETOWN;
-        case STR_HASH_ZM_HIGHRISE:
+        case SW_HASH_ZM_HIGHRISE:
             return S_DIE_RISE;
-        case STR_HASH_ZM_PRISON:
+        case SW_HASH_ZM_PRISON:
             return S_MOB_OF_THE_DEAD;
-        case STR_HASH_ZM_BURIED:
+        case SW_HASH_ZM_BURIED:
             return S_BURIED;
-        case STR_HASH_ZM_TOMB:
+        case SW_HASH_ZM_TOMB:
             return S_ORIGINS;
     }
 
