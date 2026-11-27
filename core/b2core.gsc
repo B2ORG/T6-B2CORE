@@ -476,7 +476,7 @@ tracer(a0 = SENTINEL, a1 = SENTINEL, a2 = SENTINEL, a3 = SENTINEL, a4 = SENTINEL
 
 private clear_tracer()
 {
-#if defined(ENABLE_DEBUG) && defined(TRACE_FILE)
+#if defined(TRACER) && defined(TRACE_FILE)
     f = fs_fopen(TRACE_FILE, S_WRITE);
     fs_write(f, "");
     fs_fclose(f);
@@ -602,6 +602,21 @@ str_format(string, a1 = SENTINEL, a2 = SENTINEL, a3 = SENTINEL, a4 = SENTINEL, a
     }
 
     return concat;
+}
+
+array_unique(arr, preserve_keys = true)
+{
+    tracer(arr, preserve_keys);
+    deduplicated = [];
+    for (k = getfirstarraykey(arr); isdefined(k); k = getnextarraykey(arr, k))
+    {
+        if (isinarray(deduplicated, arr[k]))
+        {
+            continue;
+        }
+        deduplicated[preserve_keys ? k : deduplicated.size] = arr[k];
+    }
+    return deduplicated;
 }
 
 array_implode(separator, arr)

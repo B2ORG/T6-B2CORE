@@ -2,6 +2,7 @@
 #define ASSERT_FAILED(__a, __exp) printf("!^1ASSERTION FAILED^7: it " + __a + " -> " + __exp);
 #define CORE_SCRIPT "b2core"
 #define IS_TRUE(__val) (isdefined(__val) && (__val))
+#define RICH_PRINT(__txt) printf("" + gettime() + " [^4TEST MSG^7]: " + __txt);
 #define STOP_ON_FAILURE
 
 #inline core\b2core;
@@ -13,6 +14,12 @@ init()
     test_string_explode();
     test_hashing_strings();
 }
+
+/*
+ **********************************************************************
+ ***************************** ASSERTIONS *****************************
+ **********************************************************************
+*/
 
 private it(assertion, result, should_be, ctx = [])
 {
@@ -70,6 +77,12 @@ private it_is_defined(assertion, is_defined, ctx = [])
     ASSERT_SUCCESS(assertion, t_sstr(is_defined) + " | " + t_sstr(ctx));
     return true;
 }
+
+/*
+ **********************************************************************
+ ******************************* UTILS ********************************
+ **********************************************************************
+*/
 
 private t_sstr(value)
 {
@@ -237,6 +250,28 @@ private t_json_encode(object, _depth = 0)
 
     return is_list ? (encoded + "]") : (encoded + "}");
 }
+
+private finite_loop(loop, id = "")
+{
+    level endon("end_test_case" + id);
+    self [[loop]]();
+}
+
+private noop1(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9)
+{
+
+}
+
+private noop2(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9)
+{
+
+}
+
+/*
+ **********************************************************************
+ ***************************** TEST CASES *****************************
+ **********************************************************************
+*/
 
 test_b2_flags()
 {
