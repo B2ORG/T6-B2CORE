@@ -13,6 +13,7 @@ init()
     test_b2_flags();
     test_string_explode();
     test_hashing_strings();
+    test_dvar_api();
 }
 
 /*
@@ -386,4 +387,95 @@ test_hashing_strings()
     fn = getfunction(CORE_SCRIPT, "crc32");
     it_is_defined("sees function crc32", fn);
     it("correctly hashes string 1 '40 0'", [[fn]]("40 0"), STR_HASH_40_0);
+}
+
+test_dvar_api()
+{
+    waittillframeend;
+
+    player = level.players[0];
+
+    dvar_watcher = getfunction(CORE_SCRIPT, "b2_dvar_watcher");
+    cvar_watcher = getfunction(CORE_SCRIPT, "b2_cvar_watcher");
+    it_is_defined("sees function b2_dvar_watcher", dvar_watcher);
+    it_is_defined("sees function b2_cvar_watcher", cvar_watcher);
+    thread finite_loop(dvar_watcher);
+    player thread finite_loop(cvar_watcher);
+
+    set_and_subscribe_dvar = getfunction(CORE_SCRIPT, "set_and_observe_dvar");
+    observe_cvar = getfunction(CORE_SCRIPT, "observe_cvar");
+    await_cvar = getfunction(CORE_SCRIPT, "await_cvar");
+    callback_dvar = getfunction(CORE_SCRIPT, "ondvarchanged_callback");
+    callback_cvar = getfunction(CORE_SCRIPT, "onclientdvarchanged_callback");
+    it_is_defined("sees function set_and_observe_dvar", set_and_subscribe_dvar);
+    it_is_defined("sees function observe_cvar", observe_cvar);
+    it_is_defined("sees function await_cvar", await_cvar);
+    it_is_defined("sees function ondvarchanged_callback", callback_dvar);
+    it_is_defined("sees function onclientdvarchanged_callback", callback_cvar);
+
+    it("can read whitelisted cvar", player [[await_cvar]]("cg_fov"), getdvar("cg_fov"));
+    [[callback_dvar]](::noop1);
+    [[callback_dvar]](::noop2);
+    it("added dvar callbacks", level._b2_dvarchangedcallbacks.size, 2);
+    [[callback_cvar]](::noop1);
+    [[callback_cvar]](::noop2);
+    it("added cvar callbacks", level._b2_cvarchangedcallbacks.size, 2);
+
+    player setclientdvar("scr_b2_test_case1", 0);
+    [[callback_cvar]](::_cvar_callback);
+    player [[observe_cvar]]("scr_b2_test_case1");
+    player setclientdvar("scr_b2_test_case1", 1);
+    // timeout 500ms
+    for (tick = 0; tick < 10 && !isdefined(level._b2test_cvar_callback_hit); tick++)
+    {
+        wait 0.05;
+    }
+    it("registered the 'scr_b2_test_case1' cvar change", BOOL(is_true(level._b2test_cvar_callback_hit)), true);
+    it(
+        "registered correct values in cvar callback",
+        BOOL(isdefined(level._b2test_last_cvar_callback_payload) && level._b2test_last_cvar_callback_payload[0] == "scr_b2_test_case1" && level._b2test_last_cvar_callback_payload[1] == "1"),
+        true
+    );
+
+    [[callback_dvar]](::_dvar_callback);
+    [[set_and_subscribe_dvar]]("b2_test_case2", 0);
+    setdvar("b2_test_case2", 1);
+    // timeout 500ms
+    for (tick = 0; tick < 10 && !isdefined(level._b2test_dvar_callback_hit); tick++)
+    {
+        wait 0.05;
+    }
+    it("registered the 'b2_test_case2' dvar change in a dvar callback", BOOL(is_true(level._b2test_dvar_callback_hit)), true);
+    it(
+        "registered correct values in dvar callback",
+        BOOL(isdefined(level._b2test_last_dvar_callback_payload) && level._b2test_last_dvar_callback_payload[0] == "b2_test_case2" && level._b2test_last_dvar_callback_payload[1] == "1"),
+        true
+    );
+
+    wait 0.05;
+    level._b2_dvarchangedcallbacks = [];
+    level._b2_cvarchangedcallbacks = [];
+    level notify("end_test_case");
+}
+
+private _dvar_callback(dvar, new_value, old_value, is_registered, is_latched)
+{
+    RICH_PRINT("enter _dvar_callback " + dvar + " " + new_value + " " + old_value);
+    if (!isdefined(level._b2test_dvar_callback_hit))
+    {
+        level._b2test_dvar_callback_hit = 0;
+    }
+    level._b2test_dvar_callback_hit++;
+    level._b2test_last_dvar_callback_payload = array(dvar, new_value, old_value, is_registered, is_latched);
+}
+
+private _cvar_callback(dvar, new_value, old_value, is_registered, is_latched)
+{
+    RICH_PRINT("enter _cvar_callback " + dvar + " " + new_value + " " + old_value);
+    if (!isdefined(level._b2test_cvar_callback_hit))
+    {
+        level._b2test_cvar_callback_hit = 0;
+    }
+    level._b2test_cvar_callback_hit++;
+    level._b2test_last_cvar_callback_payload = array(dvar, new_value, old_value, is_registered, is_latched);
 }

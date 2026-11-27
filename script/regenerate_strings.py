@@ -90,6 +90,7 @@ STRINGS = {
     "S_DEBUGINFOCORNEROFFSET": "cg_debugInfoCornerOffset",
     "S_DEPOSITBOX": "depositBox",
     "S_DVARCHANGED": "dvar_changed",
+    "S_GET_CLIENT_DVAR_RESPONSE": "get_client_dvar_response",
     "S_ENTITY_NUM": "entity_num",
     "S_FS_GAME": "fs_game",
     "S_GIVE_TEAM_CHARACTERS": "give_team_characters",

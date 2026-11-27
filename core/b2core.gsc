@@ -1622,6 +1622,58 @@ set_and_observe_dvar(dvar, value)
     enabledvarchangednotify(dvar);
 }
 
+observe_cvar(cvar, observe_on_reconnect = false)
+{
+    tracer(cvar, observe_on_reconnect);
+    if (!self is_player())
+    {
+        ERROR(str_format(S_MUST_BE_CALLED_ON_A_PLAYER, getcallstack()[0]));
+        return;
+    }
+    if (is_true(observe_on_reconnect))
+    {
+        current = b2_get(B2KEY_OBSERVED_CVARS, []);
+        current[current.size] = cvar;
+        b2_set(B2KEY_OBSERVED_CVARS, array_unique(current));
+    }
+    self enabledvarchangednotify(cvar);
+}
+
+await_cvar(cvar, timeout = 500)
+{
+    tracer(cvar);
+    if (!self is_player())
+    {
+        ERROR(str_format(S_MUST_BE_CALLED_ON_A_PLAYER, getcallstack()[0]));
+        return;
+    }
+    self endon("disconnect");
+    key = "" + crc32("player" + self.entity_num + cvar + gettime());
+    self thread waittill_cvar(cvar, key);
+    self getclientdvar(cvar);
+    wait timeout / 1000;
+    cvar = b2_get(key);
+    b2_free(key);
+    self notify(key);
+    return cvar;
+}
+
+private waittill_cvar(cvar, key)
+{
+    tracer(cvar, key);
+    self endon("disconnect");
+    self endon(key);
+    while (true)
+    {
+        self waittill(S_GET_CLIENT_DVAR_RESPONSE, dvar, value);
+        if (dvar == cvar)
+        {
+            b2_set(key, value);
+            break;
+        }
+    }
+}
+
 /*
  **********************************************************************
  ***************************** CHARACTERS *****************************
@@ -1815,6 +1867,15 @@ ondvarchanged_callback(callback)
     level._b2_dvarchangedcallbacks[level._b2_dvarchangedcallbacks.size] = callback;
 }
 
+onclientdvarchanged_callback(callback)
+{
+    if (!isdefined(level._b2_cvarchangedcallbacks))
+    {
+        level._b2_cvarchangedcallbacks = [];
+    }
+    level._b2_cvarchangedcallbacks[level._b2_cvarchangedcallbacks.size] = callback;
+}
+
 b2_chat_watcher()
 {
     tracer();
@@ -1832,6 +1893,22 @@ b2_dvar_watcher()
     {
         level waittill(S_DVARCHANGED, dvar, new_value, old_value, is_registered, is_latched);
         level thread b2_dvar_process(dvar, new_value, old_value, is_registered, is_latched);
+    }
+}
+
+b2_cvar_watcher()
+{
+    tracer();
+    if (!self is_player())
+    {
+        ERROR(str_format(S_MUST_BE_CALLED_ON_A_PLAYER, getcallstack()[0]));
+        return;
+    }
+    self endon("disconnect");
+    while (true)
+    {
+        self waittill(S_DVARCHANGED, dvar, new_value, old_value, is_registered, is_latched);
+        self thread b2_dvar_process(dvar, new_value, old_value, is_registered, is_latched);
     }
 }
 
@@ -1863,9 +1940,19 @@ private b2_chat_process(message, player)
 private b2_dvar_process(dvar, new_value, old_value, is_registered, is_latched)
 {
     tracer(dvar, new_value, old_value, is_registered, is_latched);
-    for (i = 0; i < level._b2_dvarchangedcallbacks.size; i++)
+    if (EQ(self, level))
     {
-        level thread [[level._b2_dvarchangedcallbacks[i]]](dvar, new_value, old_value, is_registered, is_latched);
+        for (i = 0; i < level._b2_dvarchangedcallbacks.size; i++)
+        {
+            level thread [[level._b2_dvarchangedcallbacks[i]]](dvar, new_value, old_value, is_registered, is_latched);
+        }
+    }
+    else
+    {
+        for (i = 0; i < level._b2_cvarchangedcallbacks.size; i++)
+        {
+            self thread [[level._b2_cvarchangedcallbacks[i]]](dvar, new_value, old_value, is_registered, is_latched);
+        }
     }
 }
 
