@@ -522,7 +522,7 @@ zfill(number, num_of_characters = 2)
 {
     tracer(number, num_of_characters);
     prefix = "";
-    for (i = 0; i < 16 && str_format("%s%s", prefix, number).size < num_of_characters; i++)
+    for (i = 0; i < 16 && str_format(S_FORMAT + S_FORMAT, prefix, number).size < num_of_characters; i++)
     {
         prefix += "0";
     }
@@ -734,17 +734,17 @@ call_func_with_variadic_args(callback, arg_array)
 
 sstr(value)
 {
-    switch (typeof(value))
+    switch (crc32(typeof(value)))
     {
-        case "string":
-        case "locatized string":
-        case "hash":
-        case "vector":
-        case "float":
-        case "int":
+        case STR_HASH_STRING:
+        case STR_HASH_LOCALIZED_STRING:
+        case STR_HASH_HASH:
+        case STR_HASH_VECTOR:
+        case STR_HASH_FLOAT:
+        case STR_HASH_INT:
             return "" + value;
-        case "entity":
-        case "removed entity":
+        case STR_HASH_ENTITY:
+        case STR_HASH_REMOVED_ENTITY:
             if (value is_player())
                 return S_SSTR_PLAYER + sstr(value.name) + "(" + sstr(value.entity_num) + S_SSTR_CLOSE_DETAIL;
             if (EQ(value.classname, "script_vehicle") || isvehicle(value))
@@ -754,15 +754,15 @@ sstr(value)
             if (EQ(value, level))
                 return S_SSTR_LEVEL + sstr(level.script) + ">";
             return S_SSTR_ENTITY + entity_field(value) + ">";
-        // case "struct":
+        // case STR_HASH_STRUCT:
         //     if (EQ(value, level))
         //         return "<level:" + sstr(level.script) + ">";
-        // case "array":
+        // case STR_HASH_ARRAY:
         //     return json_encode(value);
-        case "function":
+        case STR_HASH_FUNCTION:
             return S_SSTR_FUNCTION + sstr(getfunctionname(value)) + ">";
         default:
-            return "<" + typeof(value) + ">";
+            return S_ARROW_OPEN + typeof(value) + S_ARROW_CLOSED;
     }
 }
 
@@ -782,13 +782,13 @@ entity_field(ent)
     }
     if (isdefined(ent.entity_num) && ent.entity_num.size > 0)
     {
-        return "entity_num" + "=" + ent.entity_num;
+        return S_ENTITY_NUM + "=" + ent.entity_num;
     }
     if (isdefined(ent.targetname) && ent.targetname.size > 0)
     {
         return "targetname" + "=" + ent.targetname;
     }
-    return "[" + (typeof(ent) == "removed entity" ? "removed entity" : sstr(ent getfieldkeys())) + "]";
+    return "[" + (typeof(ent) == S_REMOVED_ENTITY ? S_REMOVED_ENTITY : sstr(ent getfieldkeys())) + "]";
 }
 
 naive_round(floating_point)
@@ -1177,7 +1177,7 @@ is_town()
 {
     tracer();
     if (!isdefined(level.script))
-        return tolower(getdvar("mapname")) == "zm_transit" && tolower(getdvar("ui_zm_mapstartlocation")) == "town" && tolower(getdvar("ui_zm_gamemodegroup")) == "zsurvival";
+        return tolower(getdvar(S_MAPNAME)) == "zm_transit" && tolower(getdvar(S_MAPSTARTLOCATION)) == "town" && tolower(getdvar(S_GAMEMODEGROUP)) == "zsurvival";
     return level.script == "zm_transit" && level.scr_zm_map_start_location == "town" && level.scr_zm_ui_gametype_group == "zsurvival";
 }
 
@@ -1185,7 +1185,7 @@ is_farm()
 {
     tracer();
     if (!isdefined(level.script))
-        return tolower(getdvar("mapname")) == "zm_transit" && tolower(getdvar("ui_zm_mapstartlocation")) == "farm" && tolower(getdvar("ui_zm_gamemodegroup")) == "zsurvival";
+        return tolower(getdvar(S_MAPNAME)) == "zm_transit" && tolower(getdvar(S_MAPSTARTLOCATION)) == "farm" && tolower(getdvar(S_GAMEMODEGROUP)) == "zsurvival";
     return level.script == "zm_transit" && level.scr_zm_map_start_location == "farm" && level.scr_zm_ui_gametype_group == "zsurvival";
 }
 
@@ -1193,23 +1193,23 @@ is_depot()
 {
     tracer();
     if (!isdefined(level.script))
-        return tolower(getdvar("mapname")) == "zm_transit" && tolower(getdvar("ui_zm_mapstartlocation")) == "transit" && tolower(getdvar("ui_zm_gamemodegroup")) == "zsurvival";
-    return level.script == "zm_transit" && level.scr_zm_map_start_location == "transit" && level.scr_zm_ui_gametype_group == "zsurvival";
+        return tolower(getdvar(S_MAPNAME)) == "zm_transit" && tolower(getdvar(S_MAPSTARTLOCATION)) == S_TRANSIT && tolower(getdvar(S_GAMEMODEGROUP)) == "zsurvival";
+    return level.script == "zm_transit" && level.scr_zm_map_start_location == S_TRANSIT && level.scr_zm_ui_gametype_group == "zsurvival";
 }
 
 is_tranzit()
 {
     tracer();
     if (!isdefined(level.script))
-        return tolower(getdvar("mapname")) == "zm_transit" && tolower(getdvar("ui_zm_mapstartlocation")) == "transit" && tolower(getdvar("ui_zm_gamemodegroup")) == "zclassic";
-    return level.script == "zm_transit" && level.scr_zm_map_start_location == "transit" && level.scr_zm_ui_gametype_group == "zclassic";
+        return tolower(getdvar(S_MAPNAME)) == "zm_transit" && tolower(getdvar(S_MAPSTARTLOCATION)) == S_TRANSIT && tolower(getdvar(S_GAMEMODEGROUP)) == "zclassic";
+    return level.script == "zm_transit" && level.scr_zm_map_start_location == S_TRANSIT && level.scr_zm_ui_gametype_group == "zclassic";
 }
 
 is_nuketown()
 {
     tracer();
     if (!isdefined(level.script))
-        return tolower(getdvar("mapname")) == "zm_nuked";
+        return tolower(getdvar(S_MAPNAME)) == "zm_nuked";
     return level.script == "zm_nuked";
 }
 
@@ -1217,7 +1217,7 @@ is_die_rise()
 {
     tracer();
     if (!isdefined(level.script))
-        return tolower(getdvar("mapname")) == "zm_highrise";
+        return tolower(getdvar(S_MAPNAME)) == "zm_highrise";
     return level.script == "zm_highrise";
 }
 
@@ -1225,7 +1225,7 @@ is_mob()
 {
     tracer();
     if (!isdefined(level.script))
-        return tolower(getdvar("mapname")) == "zm_prison";
+        return tolower(getdvar(S_MAPNAME)) == "zm_prison";
     return level.script == "zm_prison";
 }
 
@@ -1233,15 +1233,15 @@ is_buried()
 {
     tracer();
     if (!isdefined(level.script))
-        return tolower(getdvar("mapname")) == "zm_buried";
-    return level.script == "zm_buried";
+        return crc32(tolower(getdvar(S_MAPNAME))) == STR_HASH_ZM_BURIED;
+    return crc32(level.script) == STR_HASH_ZM_BURIED;
 }
 
 is_origins()
 {
     tracer();
     if (!isdefined(level.script))
-        return tolower(getdvar("mapname")) == "zm_tomb";
+        return tolower(getdvar(S_MAPNAME)) == "zm_tomb";
     return level.script == "zm_tomb";
 }
 
@@ -1271,52 +1271,52 @@ get_map_name()
         return "";
     }
 
-    switch (level.script)
+    switch (crc32(level.script))
     {
-        case "zm_transit":
+        case STR_HASH_ZM_TRANSIT:
             if (is_tranzit())
             {
-                return "Tranzit";
+                return S_TRANZIT;
             }
 #ifdef B2_FIRSTROOM
             if (is_full_town())
             {
-                return "Town";
+                return S_TOWN;
             }
             if (is_semtex())
             {
-                return "Semtex";
+                return S_SEMTEX;
             }
 #else
             if (is_town())
             {
-                return "Town";
+                return S_TOWN;
             }
 #endif
             if (is_farm())
             {
-                return "Farm";
+                return S_FARM;
             }
             if (is_depot())
             {
-                return "Bus Depot";
+                return S_BUS_DEPOT;
             }
             break;
-        case "zm_nuked":
-            return "Nuketown";
-        case "zm_highrise":
-            return "Die Rise";
-        case "zm_prison":
-            return "Mob of the Dead";
-        case "zm_buried":
-            return "Buried";
-        case "zm_tomb":
-            return "Origins";
+        case STR_HASH_ZM_NUKED:
+            return S_NUKETOWN;
+        case STR_HASH_ZM_HIGHRISE:
+            return S_DIE_RISE;
+        case STR_HASH_ZM_PRISON:
+            return S_MOB_OF_THE_DEAD;
+        case STR_HASH_ZM_BURIED:
+            return S_BURIED;
+        case STR_HASH_ZM_TOMB:
+            return S_ORIGINS;
     }
 
-    if (IS_FSGAME && getdvar("b2_ls_mapname") != "")
+    if (IS_FSGAME && getdvar(S_B2_LS_MAPNAME) != "")
     {
-        return getdvar("b2_ls_mapname");
+        return getdvar(S_B2_LS_MAPNAME);
     }
 
     return level.script;
@@ -1337,7 +1337,7 @@ is_round(rnd)
 get_plutonium_version()
 {
     tracer();
-    dvar = getdvar("shortversion");
+    dvar = getdvar(S_SHORTVERSION);
     if (dvar != "" && isstrstart(dvar, "r"))
     {
         dvar_int = int(getsubstr(dvar, 1));
@@ -1347,7 +1347,7 @@ get_plutonium_version()
         }
     }
 
-    dvar = getdvar("version");
+    dvar = getdvar(S_VERSION);
     if (dvar && isstrstart(dvar, S_PLUTONIUM))
     {
         dvar_int = int(getsubstr(dvar, 23, 28));
@@ -1368,7 +1368,7 @@ get_plutonium_version()
 get_plutonium_branch()
 {
     tracer();
-    dvar = getdvar("version");
+    dvar = getdvar(S_VERSION);
     if (dvar != "" && isstrstart(dvar, S_PLUTONIUM))
     {
         if (issubstr(dvar, S_BRANCH_OLDSTABLE))
@@ -1387,7 +1387,7 @@ get_plutonium_branch()
 should_set_draw_offset()
 {
     tracer();
-    return crc32(getdvar("cg_debugInfoCornerOffset")) == STR_HASH_40_0 || crc32(getdvar("cg_debugInfoCornerOffset")) == STR_HASH_50_20;
+    return crc32(getdvar(S_DEBUGINFOCORNEROFFSET)) == STR_HASH_40_0 || crc32(getdvar(S_DEBUGINFOCORNEROFFSET)) == STR_HASH_50_20;
 }
 
 get_hordes_left()
@@ -1408,7 +1408,7 @@ remove_mannequin(origin, extra_delay)
     mannequins = getentarray("destructible", "targetname");
     for (k = getfirstarraykey(mannequins); isdefined(k); k = getnextarraykey(mannequins, k))
     {
-        if (issubstr(mannequins[k].destructibledef, "male"))
+        if (issubstr(mannequins[k].destructibledef, S_MALE))
         {
             all_mannequins[all_mannequins.size] = mannequins[k];
         }
@@ -1576,7 +1576,7 @@ fill_up_bank()
     {
         /* Cast it to int, float will bug out in stats */
         self.account_value = int(level.bank_account_max);
-        self set_map_stat("depositBox", self.account_value, level.banking_map);
+        self set_map_stat(S_DEPOSITBOX, self.account_value, level.banking_map);
     }
 }
 
@@ -1613,7 +1613,7 @@ b2_character_index()
         }
     }
 
-    original = getfunction("maps/mp/" + level.script, "assign_lowest_unused_character_index");
+    original = getfunction(S_MAPS_MP + level.script, S_ASSIGN_LOWEST_UNUSED_CHARACTER_INDEX);
     if (IS_FUNCTION(original))
     {
         disabledetouronce(original);
@@ -1642,7 +1642,7 @@ b2_team_index()
         }
     }
 
-    original = getfunction("maps/mp/" + level.script, "give_team_characters");
+    original = getfunction(S_MAPS_MP + level.script, S_GIVE_TEAM_CHARACTERS);
     if (IS_FUNCTION(original))
     {
         disabledetouronce(original);
@@ -1775,7 +1775,7 @@ b2_chat_watcher()
     tracer();
     while (true)
     {
-        level waittill("say", message, player);
+        level waittill(S_SAY, message, player);
         level thread b2_chat_process(message, player);
     }
 }
@@ -1785,7 +1785,7 @@ b2_dvar_watcher()
     tracer();
     while (true)
     {
-        level waittill("dvar_changed", dvar, new_value, old_value, is_registered, is_latched);
+        level waittill(S_DVARCHANGED, dvar, new_value, old_value, is_registered, is_latched);
         level thread b2_dvar_process(dvar, new_value, old_value, is_registered, is_latched);
     }
 }
@@ -1851,7 +1851,7 @@ fixed_upgrade_jugg_active()
     {
         level waittill("start_of_round");
 
-        if ([[getfunction("maps/mp/zombies/_zm_pers_upgrades", "is_pers_system_active")]]())
+        if ([[getfunction(S_PATH_ZM_PERS_UPGRADES, S_IS_PERS_SYSTEM_ACTIVE)]]())
         {
             if (is_round(level.pers_jugg_round_lose_target))
             {
@@ -1880,7 +1880,7 @@ b2_check_pers_upgrade(pers_upgrade)
         self setup_permaperks_award(is_true(self.is_hotjoin));
         self.b2_awaiting_permaperks = undefined;
     }
-    fn = getfunction("maps/mp/zombies/_zm_pers_upgrades_system", "check_pers_upgrade");
+    fn = getfunction(S_PATH_ZM_PERS_UPGRADES_SYSTEM, S_CHECK_PERS_UPGRADE);
     disabledetouronce(fn);
     return self [[fn]](pers_upgrade);
 }
@@ -1955,12 +1955,12 @@ b2_ls_signal(id, event, round_number, payload)
 {
     tracer(id, event, round_number, payload);
     b2_set(B2KEY_TIMERBUS_SEQUENCE, b2_get(B2KEY_TIMERBUS_SEQUENCE, 0) + 1);
-    logprint(
-        "LS;" +
-        id + ";" +
-        b2_get(B2KEY_TIMERBUS_SEQUENCE) + ";" +
-        event + ";" +
-        round_number + ";" +
-        payload + "\n"
-    );
+    logprint(str_format(
+        S_LS_LOG,
+        id,
+        b2_get(B2KEY_TIMERBUS_SEQUENCE),
+        event,
+        round_number,
+        payload
+    ));
 }
