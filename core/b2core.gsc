@@ -1271,7 +1271,7 @@ get_map_name()
         return "";
     }
 
-    switch (crc32(level.script))
+    switch (SWITCH_HASH(level.script))
     {
         case SW_HASH_ZM_TRANSIT:
             if (is_tranzit())
