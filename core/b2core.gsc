@@ -897,7 +897,8 @@ normalize_whitespace(str_to_normalize)
     return normalized;
 }
 
-crc32(str)
+#ifndef VENDOR_CRC
+crc32(str, initial = 0)
 {
     crc = -1;
     len = str.size;
@@ -1177,6 +1178,7 @@ crc32(str)
     }
     return crc ^ -1;
 }
+#endif
 
 parse_version_from_string(str_version)
 {
