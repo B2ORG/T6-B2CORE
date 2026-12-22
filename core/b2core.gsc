@@ -1468,10 +1468,9 @@ decode_splits(splits_str, limit)
         {
             break;
         }
-        number = int(tokens[k]);
-        if (isint(number) && number)
+        if ([[SPLITS_VALIDATOR]](tokens[k]))
         {
-            splits[splits.size] = number;
+            splits[splits.size] = tokens[k];
         }
         i++;
     }
