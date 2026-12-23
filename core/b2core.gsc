@@ -676,6 +676,26 @@ string_explode(separator, string, limit = 0)
     return tokens;
 }
 
+string_trim(string, mode = STR_TRIM_FULL)
+{
+    tracer(string, mode);
+    if (!isstring(string))
+    {
+        return "";
+    }
+    ltrim = 0;
+    rtrim = string.size;
+    while (mode & STR_TRIM_LEFT && ltrim < rtrim && isinarray(array(S_NEWLINE, S_CARRIAGE, S_TAB, " "), string[ltrim]))
+    {
+        ltrim++;
+    }
+    while (mode & STR_TRIM_RIGHT && rtrim > ltrim && isinarray(array(S_NEWLINE, S_CARRIAGE, S_TAB, " "), string[rtrim - 1]))
+    {
+        rtrim--;
+    }
+    return getsubstr(string, ltrim, rtrim);
+}
+
 private string_slice(string, start, end)
 {
     if (end - start < 1024)
@@ -1470,7 +1490,7 @@ decode_splits(splits_str, limit)
         {
             break;
         }
-        if ([[SPLITS_VALIDATOR]](tokens[k]))
+        if ([[SPLITS_VALIDATOR]](string_trim(tokens[k])))
         {
             splits[splits.size] = tokens[k];
         }

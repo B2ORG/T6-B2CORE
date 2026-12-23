@@ -41,6 +41,9 @@ from pathlib import Path
 # Macro name -> string value. Order here is the order the macros are emitted in.
 STRINGS = {
     "S_FORMAT": "%s",
+    "S_NEWLINE": "\n",
+    "S_CARRIAGE": "\r",
+    "S_TAB": "\t",
     "S_COLON": ":",
     "S_ARROW_OPEN": "<",
     "S_ARROW_CLOSED": ">",
