@@ -1481,21 +1481,6 @@ decode_splits(splits_str, limit)
     return splits;
 }
 
-get_reticle_stat()
-{
-    tracer();
-#if defined(STAT_RETICLE) && defined(STAT_RETICLE_MAP)
-    stat = self get_map_weaponlocker_stat(STAT_RETICLE, STAT_RETICLE_MAP);
-    stat = int(stat);
-
-    if (stat >= 1 && stat <= 16)
-    {
-        return stat;
-    }
-#endif
-    return undefined;
-}
-
 get_player_by_ent_number(number)
 {
     tracer(number);
