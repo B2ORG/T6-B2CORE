@@ -1679,6 +1679,31 @@ has_craftable(name)
     // TODO
 }
 
+read_identifier(filter = IDENTIFIER_ALL)
+{
+    tracer(filter);
+    identifier = string_explode("-", getidentifier());
+    response = [];
+    response[IDENTIFIER_CHEATSTATE] = filter & IDENTIFIER_CHEATSTATE ? (identifier[0][0] == "*" ? 1 : 0) : undefined;
+    response[IDENTIFIER_TIME] = filter & IDENTIFIER_TIME ? int(identifier[0][0] == "*" ? getsubstr(identifier[0], 1) : identifier[0]) : undefined;
+    response[IDENTIFIER_GAME] = filter & IDENTIFIER_GAME ? identifier[1] : undefined;
+    response[IDENTIFIER_MAP] = filter & IDENTIFIER_MAP ? identifier[2] : undefined;
+    response[IDENTIFIER_UUID] = filter & IDENTIFIER_UUID ? array_implode("-", array_slice(identifier, 3, 5)) : undefined;
+    response[IDENTIFIER_REVISION] = filter & IDENTIFIER_REVISION ? identifier[8] : undefined;
+    response[IDENTIFIER_PROFILE] = filter & IDENTIFIER_PROFILE ? int(identifier[9]) : undefined;
+    response[IDENTIFIER_START] = filter & IDENTIFIER_START ? int(identifier[9]) : undefined;
+    response[IDENTIFIER_MATURE] = filter & IDENTIFIER_MATURE ? int(getsubstr(identifier[10], 0, 1)) : undefined;
+    response[IDENTIFIER_GAMESKILL] = filter & IDENTIFIER_GAMESKILL ? int(getsubstr(identifier[10], 1)) : undefined;
+    if (get_plutonium_branch() == PLUTO_BRANCH_OLDSTABLE && get_plutonium_version() >= 5361)
+    {
+        response[IDENTIFIER_ATTEMPTS] = filter & IDENTIFIER_ATTEMPTS ? int(identifier[10]) : undefined;
+        response[IDENTIFIER_MATURE] = filter & IDENTIFIER_MATURE ? int(getsubstr(identifier[11], 0, 1)) : undefined;
+        response[IDENTIFIER_GAMESKILL] = filter & IDENTIFIER_GAMESKILL ? int(getsubstr(identifier[11], 1)) : undefined;
+    }
+
+    return response.size == 1 ? response[getarraykeys(response)[0]] : response;
+}
+
 /*
  **********************************************************************
  ***************************** CHARACTERS *****************************

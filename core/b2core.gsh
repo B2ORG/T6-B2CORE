@@ -26,6 +26,7 @@
 #define TIME_AUTO_MS 7
 
 #define SENTINEL "7b41e537-268d-4ca3-a29d-c0b5d8e38665"
+#define MAX_INT 2147483647
 
 #define B2KEY_PERS_AWARD 0
 #define B2KEY_PERS_TAKE 1
@@ -58,6 +59,19 @@
 #define CHAR_WEASEL (1 << 7)
 #define CHAR_CIA (1 << 8)
 #define CHAR_CDC (1 << 9)
+
+#define IDENTIFIER_ALL (-1)
+#define IDENTIFIER_CHEATSTATE 1
+#define IDENTIFIER_TIME (1 << 1)
+#define IDENTIFIER_GAME (1 << 2)
+#define IDENTIFIER_MAP (1 << 3)
+#define IDENTIFIER_UUID (1 << 4)
+#define IDENTIFIER_REVISION (1 << 5)
+#define IDENTIFIER_PROFILE (1 << 6)
+#define IDENTIFIER_START (1 << 7)
+#define IDENTIFIER_ATTEMPTS (1 << 8)
+#define IDENTIFIER_MATURE (1 << 9)
+#define IDENTIFIER_GAMESKILL (1 << 10)
 
 #define BOOL(__var) (__var ? true : false)
 #ifdef ENABLE_DEBUG
