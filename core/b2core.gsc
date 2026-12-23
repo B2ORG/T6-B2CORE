@@ -1506,18 +1506,15 @@ set_dvar_silent(dvar, value)
 print_checksums()
 {
     tracer();
-    if (IS_FSGAME)
-    {
-        print_scheduler(S_HASHES_PRINT, gethostplayer());
-        cmdexec(S_FLASHSCRIPTHASHES);
-    }
 
+    print_scheduler(S_HASHES_PRINT, gethostplayer());
     if (getdvar(S_CG_DRAWCHECKSUMS) != "1")
     {
         setdvar(S_CG_DRAWCHECKSUMS, 1);
-        wait 3;
+        wait 2;
         setdvar(S_CG_DRAWCHECKSUMS, 0);
     }
+    cmdexec(S_FLASHSCRIPTHASHES);
 }
 
 evaluate_network_frame()
