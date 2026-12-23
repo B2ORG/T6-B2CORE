@@ -1667,6 +1667,18 @@ private waittill_cvar(cvar, key)
     }
 }
 
+has_buildable(name)
+{
+    tracer(name);
+    return isdefined(level.zombie_buildables) && isdefined(level.zombie_buildables[name]);
+}
+
+has_craftable(name)
+{
+    tracer(name);
+    // TODO
+}
+
 /*
  **********************************************************************
  ***************************** CHARACTERS *****************************
