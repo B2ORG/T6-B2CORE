@@ -1495,13 +1495,12 @@ get_player_by_ent_number(number)
     return undefined;
 }
 
-set_dvar_to_1(value, dvar)
+set_dvar_silent(dvar, value)
 {
-    tracer(value, dvar);
+    tracer(dvar, value);
     disabledvarchangednotify(dvar);
-    setdvar(dvar, "1");
+    setdvar(dvar, value);
     enabledvarchangednotify(dvar);
-    return false;
 }
 
 print_checksums()
@@ -1601,14 +1600,25 @@ fill_up_bank()
     }
 }
 
-set_and_observe_dvar(dvar, value)
+init_dvar(dvar, value)
+{
+    if (getdvar(dvar) == "")
+    {
+        setdvar(dvar, value);
+    }
+}
+
+set_and_subscribe_dvar(dvar, value, init_only = false)
 {
     tracer(dvar, value);
-    setdvar(dvar, value);
+    if (!is_true(init_only) || getdvar(dvar) == "")
+    {
+        setdvar(dvar, value);
+    }
     enabledvarchangednotify(dvar);
 }
 
-observe_cvar(cvar, observe_on_reconnect = false)
+subscribe_cvar(cvar, observe_on_reconnect = false)
 {
     tracer(cvar, observe_on_reconnect);
     if (!self is_player())
